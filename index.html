@@ -1,141 +1,160 @@
 
-
 <!DOCTYPE html>
-
 <html lang="zh-CN">
-
 <head>
-
 <meta charset="UTF-8">
-
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>我们的时光 ❤️</title>
-
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-
 *{box-sizing:border-box}
-
-body{
-
- margin:0;
-
- font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;
-
- background:linear-gradient(160deg,#fff0f3,#fff8f5,#fce4ec);
-
- color:#704b55;
-
- min-height:100vh;
-
-}
-
-header{text-align:center;padding:55px 20px 30px}
-
-h1{font-size:34px;margin:10px 0;color:#bd7188}
-
-.sub{color:#aa8290;font-size:14px}
-
-main{max-width:600px;margin:auto;padding:15px 22px}
-
-.card{
-
- background:rgba(255,255,255,.85);
-
- border-radius:22px;padding:25px;
-
- margin:18px 0;
-
- box-shadow:0 8px 28px #d9a5b522;
-
-}
-
-h2{font-size:20px;color:#bd7188}
-
-.heart{text-align:center;font-size:48px;margin:10px}
-
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-
-.item{
-
- background:#fff0f3;border-radius:15px;
-
- padding:22px 8px;text-align:center;
-
-}
-
-.item span{font-size:30px}
-
-.item p{margin:8px 0 0}
-
-footer{text-align:center;padding:30px;color:#bd8799;font-size:13px}
-
+body{margin:0;background:#fff5f7;color:#573d46;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
+header{text-align:center;padding:38px 15px 25px;background:linear-gradient(135deg,#ffdce6,#fff0f3)}
+h1{font-size:30px;margin:0 0 10px}
+.subtitle{color:#9d7180;font-size:14px}
+main{max-width:650px;margin:auto;padding:20px}
+.card{background:white;border-radius:18px;padding:20px;margin-bottom:18px;box-shadow:0 5px 20px #e9bacb35}
+input,button{width:100%;padding:13px;margin:7px 0;border-radius:10px;border:1px solid #f0d5df;font-size:15px}
+button{background:#e98eaa;color:white;border:0;font-weight:bold}
+button.secondary{background:#fff0f4;color:#a65d78}
+button:disabled{opacity:.5}
+h2{font-size:18px}
+#gallery{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+#gallery img,#gallery video{width:100%;border-radius:12px}
+.item{overflow:hidden;background:#fff5f7;border-radius:12px;padding:6px}
+.item p{font-size:12px;word-break:break-all}
+.hidden{display:none}
+#status{font-size:13px;color:#a65d78;white-space:pre-wrap}
+footer{text-align:center;padding:25px;color:#bb91a0;font-size:12px}
 </style>
-
 </head>
-
 <body>
-
 <header>
-
- <div class="heart">❤️</div>
-
- <h1>我们的时光</h1>
-
- <div class="sub">记录相遇，珍藏每一个有你的日子</div>
-
+<h1>我们的时光 ❤️</h1>
+<div class="subtitle">把每一个平凡的日子，变成值得珍藏的回忆。</div>
 </header>
 
 <main>
+<section class="card" id="loginBox">
+<h2>💕 欢迎回家</h2>
+<input id="email" type="email" placeholder="邮箱地址">
+<input id="password" type="password" placeholder="密码（至少6位）">
+<button onclick="signIn()">登录</button>
+<button class="secondary" onclick="signUp()">注册账号</button>
+<p id="status">请先登录，进入你们的专属空间。</p>
+</section>
 
- <section class="card">
+<section class="hidden" id="app">
+<div class="card">
+<h2>🌷 我们的小空间</h2>
+<p id="welcome"></p>
+<button class="secondary" onclick="signOut()">退出登录</button>
+</div>
 
-  <div class="heart">💕</div>
+<div class="card">
+<h2>📷 分享照片</h2>
+<input id="photoFile" type="file" accept="image/*">
+<button onclick="uploadFile('photoFile','pohot')">上传照片</button>
+</div>
 
-  <h2 style="text-align:center">欢迎来到我们的回忆</h2>
+<div class="card">
+<h2>🎬 分享视频</h2>
+<input id="videoFile" type="file" accept="video/*">
+<button onclick="uploadFile('videoFile','videos')">上传视频</button>
+</div>
 
-  <p style="text-align:center;line-height:2">
-
-   这里存放着我们的照片、视频和故事。<br>
-
-   平凡的日子，因为有你而闪闪发光。
-
-  </p>
-
- </section>
-
- <section class="card">
-
-  <h2>📷 我们的照片</h2>
-
-  <p>珍藏每一次拥抱、每一次旅行和每一个微笑。</p>
-
-  <div class="item"><span>🌷</span><p>照片回忆</p></div>
-
- </section>
-
- <section class="card">
-
-  <h2>🎬 我们的视频</h2>
-
-  <p>把那些舍不得忘记的瞬间，永久珍藏。</p>
-
-  <div class="item"><span>🎞️</span><p>视频回忆</p></div>
-
- </section>
-
- <section class="card">
-
-  <h2>💌 写给未来</h2>
-
-  <p>希望多年以后，我们依然可以一起翻看这些美好的回忆。</p>
-
- </section>
-
+<div class="card">
+<h2>💗 我们的回忆</h2>
+<div id="gallery"></div>
+<button class="secondary" onclick="loadGallery()">刷新回忆</button>
+</div>
+</section>
 </main>
+<footer>Made with love ❤️ 只属于我们的时光</footer>
 
-<footer>Made with ❤️ for us<br>我们的故事，未完待续。</footer>
+<script>
+const SUPABASE_URL = "在这里填写你的Project URL"https://gfqqchjjiwsllphhkzqr.supabase.co;
+const SUPABASE_KEY = "在这里填写你的sb_publishable_密钥"sb_publishable_J3UHLvJorouKkI6Q6K4zuw_lYpvz2m-;
 
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $ = id => document.getElementById(id);
+
+function showStatus(message){
+  $("status").textContent=message;
+}
+
+async function signUp(){
+  const email=$("email").value.trim();
+  const password=$("password").value;
+  if(!email||password.length<6){showStatus("请输入邮箱和至少6位密码。");return;}
+  const {error}=await db.auth.signUp({email,password});
+  showStatus(error?error.message:"注册请求已提交。请检查邮箱完成验证，再登录。");
+}
+
+async function signIn(){
+  const email=$("email").value.trim();
+  const password=$("password").value;
+  const {data,error}=await db.auth.signInWithPassword({email,password});
+  if(error){showStatus(error.message);return;}
+  showApp(data.user);
+}
+
+async function signOut(){
+  await db.auth.signOut();
+  location.reload();
+}
+
+function showApp(user){
+  $("loginBox").classList.add("hidden");
+  $("app").classList.remove("hidden");
+  $("welcome").textContent="欢迎回来："+user.email+" ❤️";
+  loadGallery();
+}
+
+async function uploadFile(inputId,bucket){
+  const file=$(inputId).files[0];
+  if(!file){alert("请先选择文件");return;}
+  if(file.size>50*1024*1024){alert("单个文件暂时不能超过50MB");return;}
+
+  const user=(await db.auth.getUser()).data.user;
+  if(!user){alert("请先登录");return;}
+
+  const path=user.id+"/"+Date.now()+"_"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+  const {error}=await db.storage.from(bucket).upload(path,file);
+
+  if(error){alert("上传失败："+error.message);return;}
+  alert("上传成功！❤️");
+  $(inputId).value="";
+  loadGallery();
+}
+
+async function loadGallery(){
+  const user=(await db.auth.getUser()).data.user;
+  if(!user)return;
+  const gallery=$("gallery");
+  gallery.innerHTML="正在加载回忆……";
+
+  let html="";
+  for(const bucket of ["pohot","videos"]){
+    const {data,error}=await db.storage.from(bucket).list(user.id,{limit:100,sortBy:{column:"created_at",order:"desc"}});
+    if(error){gallery.innerHTML="读取失败："+error.message;return;}
+    for(const file of (data||[])){
+      if(!file.name||file.name.startsWith("."))continue;
+      const path=user.id+"/"+file.name;
+      const {data:linkData,error:linkError}=await db.storage.from(bucket).createSignedUrl(path,3600);
+      if(linkError||!linkData)continue;
+      const url=linkData.signedUrl;
+      const isVideo=bucket==="videos";
+      html+=`<div class="item">${isVideo?`<video src="${url}" controls playsinline></video>`:`<img src="${url}" loading="lazy">`}<p>${isVideo?"🎬 视频":"📷 照片"}</p></div>`;
+    }
+  }
+  gallery.innerHTML=html||"还没有回忆，上传第一张照片吧 ❤️";
+}
+
+db.auth.getSession().then(({data})=>{
+  if(data.session)showApp(data.session.user);
+});
+</script>
 </body>
-
 </html>
+
