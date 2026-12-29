@@ -112,20 +112,47 @@ function showApp(user){
 }
 
 async function uploadFile(inputId,bucket){
-  const file=$(inputId).files[0];
-  if(!file){alert("请先选择文件");return;}
-  if(file.size>50*1024*1024){alert("单个文件暂时不能超过50MB");return;}
+  try {
+    const file = $(inputId).files[0];
 
-  const user=(await db.auth.getUser()).data.user;
-  if(!user){alert("请先登录");return;}
+    if(!file){
+      alert("请先选择照片或视频");
+      return;
+    }
 
-  const path=user.id+"/"+Date.now()+"_"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
-  const {error}=await db.storage.from(bucket).upload(path,file);
+    if(file.size > 50*1024*1024){
+      alert("文件不能超过50MB");
+      return;
+    }
 
-  if(error){alert("上传失败："+error.message);return;}
-  alert("上传成功！❤️");
-  $(inputId).value="";
-  loadGallery();
+    const {data,error:userError} = await db.auth.getUser();
+
+    if(userError) throw userError;
+
+    const user = data.user;
+
+    if(!user){
+      alert("请先登录");
+      return;
+    }
+
+    alert("开始上传，请稍等……");
+
+    const path = user.id + "/" + Date.now() + "_" +
+      file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+
+    const {error} = await db.storage.from(bucket).upload(path,file);
+
+    if(error) throw error;
+
+    alert("上传成功！❤️");
+
+    $(inputId).value = "";
+    await loadGallery();
+
+  } catch(e) {
+    alert("上传出错：" + e.message);
+  }
 }
 
 async function loadGallery(){
